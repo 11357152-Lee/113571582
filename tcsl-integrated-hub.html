@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>華語教學備課系統｜整合首頁</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F9F7F2',
+            paperDeep: '#F2EEE6',
+            ink: '#3A3633',
+            inkLight: '#6E6761',
+            sage: '#5C6B5E',
+            sageDark: '#475449',
+            sageSoft: '#EDF0ED',
+            terra: '#A47E63',
+            terraDark: '#8B6850',
+            borderWarm: '#E6E0D4'
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'serif'],
+            sans: ['"Noto Sans TC"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F9F7F2;
+      color: #3A3633;
+      font-family: 'Noto Sans TC', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .paper-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E6E0D4;
+      box-shadow: 0 4px 20px rgba(58, 54, 51, 0.035);
+    }
+    .nav-pill.active {
+      background-color: #EDF0ED;
+      color: #3A3633;
+      border-color: #5C6B5E;
+      font-weight: 600;
+    }
+    .mode-radio:checked + .mode-label {
+      background-color: #EDF0ED;
+      border-color: #5C6B5E;
+    }
+    .mode-radio:checked + .mode-label .mode-dot {
+      background-color: #5C6B5E;
+      border-color: #5C6B5E;
+      box-shadow: inset 0 0 0 3px #EDF0ED;
+    }
+    .tool-view { display: none; }
+    .tool-view.active { display: block; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #E6E0D4;
+      height: 5px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #5C6B5E;
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur border-b border-borderWarm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="drawerBtn" class="lg:hidden px-2.5 py-1.5 rounded-lg border border-borderWarm bg-white text-sm">☰</button>
+        <div class="w-8 h-8 rounded-xl bg-sage text-paper font-serif font-bold flex items-center justify-center shrink-0">華</div>
+        <div class="truncate">
+          <div class="font-serif font-semibold text-base leading-tight truncate">華語教學備課系統</div>
+          <div class="text-[11px] text-inkLight hidden sm:block">簡約文青整合首頁｜生詞・語法・視覺・漢拼</div>
+        </div>
+      </div>
+      <nav class="hidden lg:flex items-center gap-1.5">
+        <button class="nav-pill active px-3 py-1.5 rounded-xl border border-transparent text-sm text-inkLight hover:text-ink" data-tab="home">首頁總覽</button>
+        <button class="nav-pill px-3 py-1.5 rounded-xl border border-transparent text-sm text-inkLight hover:text-ink" data-tab="vocab">01 生詞簡報</button>
+        <button class="nav-pill px-3 py-1.5 rounded-xl border border-transparent text-sm text-inkLight hover:text-ink" data-tab="grammar">02 語法簡報</button>
+        <button class="nav-pill px-3 py-1.5 rounded-xl border border-transparent text-sm text-inkLight hover:text-ink" data-tab="media">03 示意圖/影片</button>
+        <button class="nav-pill px-3 py-1.5 rounded-xl border border-transparent text-sm text-inkLight hover:text-ink" data-tab="pinyin">04 漢拼練習</button>
+      </nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="exportAllBtn" class="px-3 py-1.5 rounded-xl border border-borderWarm bg-white text-xs font-medium hover:bg-paperDeep">匯出紀錄</button>
+        <button id="resetAllBtn" class="px-3 py-1.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-medium hover:bg-red-100">重置</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 手機版側邊抽屜 -->
+  <div id="drawerBackdrop" class="fixed inset-0 bg-ink/40 z-40 hidden"></div>
+  <aside id="mobileDrawer" class="fixed top-0 left-0 bottom-0 w-64 bg-white border-r border-borderWarm z-50 p-5 -translate-x-full transition-transform lg:hidden flex flex-col gap-2">
+    <div class="flex items-center justify-between pb-3 mb-2 border-b border-borderWarm">
+      <span class="font-serif font-semibold">功能選單</span>
+      <button id="closeDrawerBtn" class="text-inkLight text-lg">✕</button>
+    </div>
+    <button class="nav-pill active text-left px-3 py-2 rounded-xl border border-transparent text-sm" data-tab="home">首頁總覽</button>
+    <button class="nav-pill text-left px-3 py-2 rounded-xl border border-transparent text-sm" data-tab="vocab">01 生詞簡報提示詞</button>
+    <button class="nav-pill text-left px-3 py-2 rounded-xl border border-transparent text-sm" data-tab="grammar">02 語法點簡報提示詞</button>
+    <button class="nav-pill text-left px-3 py-2 rounded-xl border border-transparent text-sm" data-tab="media">03 示意圖／影片腳本</button>
+    <button class="nav-pill text-left px-3 py-2 rounded-xl border border-transparent text-sm" data-tab="pinyin">04 漢語拼音練習器</button>
+  </aside>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- 首頁總覽 -->
+    <section id="view-home" class="tool-view active space-y-8">
+      <div class="paper-card rounded-3xl p-6 sm:p-10 bg-gradient-to-br from-white via-paper to-sageSoft/60">
+        <span class="inline-block text-xs tracking-wider text-sage bg-sageSoft border border-sage/20 px-3 py-1 rounded-full mb-3">
+          TCFL 備課與練習工作台
+        </span>
+        <h1 class="font-serif text-2xl sm:text-4xl font-semibold text-ink tracking-wide">
+          華語教學整合首頁
+        </h1>
+        <p class="mt-3 text-sm sm:text-base text-inkLight max-w-3xl leading-relaxed">
+          統一採用米白宣紙、鼠尾草綠與陶土暖棕風格，整合「生詞簡報提示詞生成器」、「語法點簡報提示詞生成器」、「示意圖／影片雙階段腳本生成器」與「漢語拼音互動練習器」。
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button data-jump="vocab" class="px-5 py-2.5 rounded-xl bg-sage hover:bg-sageDark text-white text-sm font-medium">開始生詞備課</button>
+          <button data-jump="grammar" class="px-5 py-2.5 rounded-xl bg-white hover:bg-paperDeep border border-borderWarm text-ink text-sm font-medium">生成語法簡報 Prompt</button>
+          <button data-jump="media" class="px-5 py-2.5 rounded-xl bg-white hover:bg-paperDeep border border-borderWarm text-ink text-sm font-medium">評估視覺化腳本</button>
+          <button data-jump="pinyin" class="px-5 py-2.5 rounded-xl bg-terra hover:bg-terraDark text-white text-sm font-medium">進入漢拼練習</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <button data-jump="vocab" class="paper-card rounded-2xl p-6 text-left hover:border-sage transition-colors">
+          <div class="text-xs font-semibold text-sage mb-1">工具 01・備課提示詞</div>
+          <h2 class="font-serif text-xl font-semibold mb-2">華語生詞簡報製作提示詞生成器</h2>
+          <p class="text-sm text-inkLight">鎖定「呈現 → 引導理解 → 確認」三層邏輯、5 大引導模式決策矩陣與 TBCL 字數上限，一鍵複製給 AI。</p>
+        </button>
+
+        <button data-jump="grammar" class="paper-card rounded-2xl p-6 text-left hover:border-sage transition-colors">
+          <div class="text-xs font-semibold text-terra mb-1">工具 02・備課提示詞</div>
+          <h2 class="font-serif text-xl font-semibold mb-2">語法點簡報製作提示詞生成器</h2>
+          <p class="text-sm text-inkLight">針對把字句、被字句、連……都……、了₂ 等語法點，生成情境導入、偏誤對比與負向限制的結構化 Prompt。</p>
+        </button>
+
+        <button data-jump="media" class="paper-card rounded-2xl p-6 text-left hover:border-sage transition-colors">
+          <div class="text-xs font-semibold text-sage mb-1">工具 03・視覺管線</div>
+          <h2 class="font-serif text-xl font-semibold mb-2">生詞／例句示意圖・影片生成器</h2>
+          <p class="text-sm text-inkLight">內建 Gatekeeper 守門員評估、TBCL 例句字數計數器，以及首圖（Key Image）與轉影片（I2V）雙階段英文 Prompt。</p>
+        </button>
+
+        <button data-jump="pinyin" class="paper-card rounded-2xl p-6 text-left hover:border-sage transition-colors">
+          <div class="text-xs font-semibold text-terra mb-1">工具 04・學習練習</div>
+          <h2 class="font-serif text-xl font-semibold mb-2">漢語拼音整合練習器（第一・二課）</h2>
+          <p class="text-sm text-inkLight">支援 M1–M6 六種模式、學習／測驗切換、錯題加權抽題與學習報告，進度自動存入本機。</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- 01 生詞簡報提示詞生成器 -->
+    <section id="view-vocab" class="tool-view space-y-6">
+      <div class="max-w-3xl">
+        <span class="inline-block text-xs text-sage bg-sageSoft border border-sage/20 px-3 py-1 rounded-full mb-2">呈現 → 引導理解 → 確認</span>
+        <h1 class="font-serif text-2xl sm:text-3xl font-semibold">華語生詞簡報製作提示詞生成器</h1>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 space-y-5">
+          <div class="paper-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-borderWarm pb-3">
+              <h2 class="font-serif text-lg font-semibold">1. 基本生詞設定</h2>
+              <button id="vResetBtn" class="text-xs text-terra underline">重設為「計畫」</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium mb-1">目標生詞</label>
+                <input id="vWord" type="text" value="計畫" class="w-full rounded-xl border border-borderWarm bg-paper/50 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">漢語拼音（選填）</label>
+                <input id="vPinyin" type="text" placeholder="留空由 AI 自動標註" class="w-full rounded-xl border border-borderWarm bg-paper/50 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">詞性</label>
+                <select id="vPos" class="w-full rounded-xl border border-borderWarm bg-paper/50 px-3 py-2 text-sm">
+                  <option>名詞</option><option>動詞</option><option>形容詞</option><option>副詞</option><option>固定搭配</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">TBCL 級別</label>
+                <select id="vTbcl" class="w-full rounded-xl border border-borderWarm bg-paper/50 px-3 py-2 text-sm">
+                  <option data-max="10">基礎級（TBCL 1）</option>
+                  <option data-max="12" selected>初級（TBCL 1-2）</option>
+                  <option data-max="16">進階初級（TBCL 2-3）</option>
+                  <option data-max="22">中級（TBCL 3-4）</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="paper-card rounded-2xl p-5 space-y-3">
+            <h2 class="font-serif text-lg font-semibold border-b border-borderWarm pb-3">2. 教學引導模式</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="sm:col-span-2">
+                <input type="radio" name="vMode" id="vm-auto" value="auto" class="mode-radio sr-only" checked>
+                <label for="vm-auto" class="mode-label flex items-center gap-2.5 p-2.5 rounded-xl border border-borderWarm cursor-pointer text-sm">
+                  <span class="mode-dot w-4 h-4 rounded-full border border-inkLight/50"></span>AI 自動判斷最適合的 1 種模式
+                </label>
+              </div>
+              <label class="mode-label flex items-center gap-2.5 p-2.5 rounded-xl border border-borderWarm cursor-pointer text-sm">
+                <input type="radio" name="vMode" value="指認" class="mode-radio sr-only">【指認】具體名詞
+              </label>
+              <label class="mode-label flex items-center gap-2.5 p-2.5 rounded-xl border border-borderWarm cursor-pointer text-sm">
+                <input type="radio" name="vMode" value="動作" class="mode-radio sr-only">【動作】肢體動詞
+              </label>
+              <label class="mode-label flex items-center gap-2.5 p-2.5 rounded-xl border border-borderWarm cursor-pointer text-sm">
+                <input type="radio" name="vMode" value="對比" class="mode-radio sr-only">【對比】反義／比較
+              </label>
+              <label class="mode-label flex items-center gap-2.5 p-2.5 rounded-xl border border-borderWarm cursor-pointer text-sm">
+                <input type="radio" name="vMode" value="情境" class="mode-radio sr-only">【情境】抽象／心理
+              </label>
+            </div>
+            <div class="pt-2">
+              <div class="flex justify-between text-xs mb-1">
+                <span>例句字數上限（含標點）</span>
+                <strong id="vMaxLabel" class="text-sage">≤ 12 字</strong>
+              </div>
+              <input id="vMaxRange" type="range" min="6" max="35" value="12" class="w-full" />
+            </div>
+            <textarea id="vExtra" rows="2" placeholder="額外教學需求（選填）" class="w-full rounded-xl border border-borderWarm bg-paper/50 px-3 py-2 text-sm"></textarea>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 paper-card rounded-2xl overflow-hidden">
+          <div class="px-5 py-3.5 bg-paper/70 border-b border-borderWarm flex items-center justify-between">
+            <span class="font-serif font-semibold">生成的生詞簡報 Prompt</span>
+            <button data-copy-target="vOutput" class="copy-btn px-3.5 py-1.5 rounded-xl bg-sage hover:bg-sageDark text-white text-xs font-medium">一鍵複製</button>
+          </div>
+          <pre id="vOutput" class="p-5 text-sm whitespace-pre-wrap leading-relaxed max-h-[540px] overflow-y-auto"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 語法點簡報提示詞生成器 -->
+    <section id="view-grammar" class="tool-view space-y-6">
+      <div class="max-w-3xl">
+        <span class="inline-block text-xs text-terra bg-amber-50 border border-terra/25 px-3 py-1 rounded-full mb-2">情境導入 → 結構拆解 → 偏誤辨析 → 操練任務</span>
+        <h1 class="font-serif text-2xl sm:text-3xl font-semibold">語法點簡報製作提示詞生成器</h1>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 paper-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap gap-2 pb-3 border-b border-borderWarm">
+            <button class="g-preset px-2.5 py-1 rounded-lg bg-sageSoft text-sage text-xs font-medium" data-g="把字句" data-l="TBCL 2-3">示範：把字句</button>
+            <button class="g-preset px-2.5 py-1 rounded-lg bg-sageSoft text-sage text-xs font-medium" data-g="連……都……" data-l="TBCL 3-4">示範：連……都……</button>
+            <button class="g-preset px-2.5 py-1 rounded-lg bg-sageSoft text-sage text-xs font-medium" data-g="了₂（狀態改變）" data-l="TBCL 2">示範：了₂</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium mb-1">目標語法點</label>
+              <input id="gPoint" type="text" value="把字句" class="w-full rounded-xl border border-borderWarm bg-paper/50 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">TBCL 級別</label>
+              <select id="gLevel" class="w-full rounded-xl border border-borderWarm bg-paper/50 px-3 py-2 text-sm">
+                <option>TBCL 1-2</option>
+                <option selected>TBCL 2-3</option>
+                <option>TBCL 3-4</option>
+                <option>TBCL 5+</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">簡報頁數與節奏</label>
+              <select id="gSlides" class="w-full rounded-xl border border-borderWarm bg-paper/50 px-3 py-2 text-sm">
+                <option value="4">4 頁式（情境→結構→偏誤→任務）</option>
+                <option value="5" selected>5 頁式（＋文化／語用提醒）</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">例句字數上限</label>
+              <input id="gMaxLen" type="number" value="14" min="8" max="35" class="w-full rounded-xl border border-borderWarm bg-paper/50 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <label class="flex items-center gap-2.5 text-sm cursor-pointer">
+            <input id="gContrast" type="checkbox" checked class="accent-sage w-4 h-4" />
+            <span>啟用「病句（*） vs. 自然說法」偏誤對照</span>
+          </label>
+          <label class="flex items-center gap-2.5 text-sm cursor-pointer">
+            <input id="gNegative" type="checkbox" checked class="accent-sage w-4 h-4" />
+            <span>負向限制：第 1 頁不給公式、禁用語言學專有名詞、不超綱</span>
+          </label>
+          <div class="p-3.5 rounded-xl bg-paper/70 border border-borderWarm text-xs text-inkLight space-y-1">
+            <div class="font-semibold text-ink">貼回 AI 後檢核清單</div>
+            <div>• 例句是否符合學生母語背景與自然度？ • 偏誤句是否確實為常見學習者錯誤？ • 操練任務是否可雙人互動？</div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 paper-card rounded-2xl overflow-hidden">
+          <div class="px-5 py-3.5 bg-paper/70 border-b border-borderWarm flex items-center justify-between">
+            <span class="font-serif font-semibold">生成的語法簡報 Prompt</span>
+            <button data-copy-target="gOutput" class="copy-btn px-3.5 py-1.5 rounded-xl bg-sage hover:bg-sageDark text-white text-xs font-medium">一鍵複製</button>
+          </div>
+          <pre id="gOutput" class="p-5 text-sm whitespace-pre-wrap leading-relaxed max-h-[540px] overflow-y-auto"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 示意圖／影片腳本生成器 -->
+    <section id="view-media" class="tool-view space-y-6">
+      <div class="max-w-3xl">
+        <span class="inline-block text-xs text-sage bg-sageSoft border border-sage/20 px-3 py-1 rounded-full mb-2">Gatekeeper 評估 → 首圖 Key Image → 轉影片 I2V</span>
+        <h1 class="font-serif text-2xl sm:text-3xl font-semibold">生詞／例句示意圖・影片生成器</h1>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 paper-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap gap-2 pb-3 border-b border-borderWarm">
+            <button class="m-preset px-2.5 py-1 rounded-lg bg-sageSoft text-sage text-xs font-medium" data-t="從……往……" data-s="他從家裡往公園走。" data-l="初級（TBCL 1-2）">預設：從……往……</button>
+            <button class="m-preset px-2.5 py-1 rounded-lg bg-sageSoft text-sage text-xs font-medium" data-t="雖然" data-s="雖然下雨，他還是去。" data-l="初級（TBCL 1-2）">抽象詞測試：雖然</button>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">目標詞彙／語法點</label>
+            <input id="mTarget" type="text" value="從……往……" class="w-full rounded-xl border border-borderWarm bg-paper/50 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="mSentence" class="font-medium">目標例句</label>
+              <span id="mLenBadge" class="font-semibold text-sage">10 / 12 字</span>
+            </div>
+            <input id="mSentence" type="text" value="他從家裡往公園走。" class="w-full rounded-xl border border-borderWarm bg-paper/50 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">TBCL 級別</label>
+            <select id="mLevel" class="w-full rounded-xl border border-borderWarm bg-paper/50 px-3 py-2 text-sm">
+              <option selected>初級（TBCL 1-2）</option>
+              <option>中級（TBCL 3-4）</option>
+            </select>
+          </div>
+          <div id="mGateBox" class="p-4 rounded-xl border text-sm"></div>
+        </div>
+
+        <div class="lg:col-span-6 paper-card rounded-2xl overflow-hidden">
+          <div class="px-5 py-3.5 bg-paper/70 border-b border-borderWarm flex items-center justify-between">
+            <span class="font-serif font-semibold">雙階段視覺腳本輸出</span>
+            <button data-copy-target="mOutput" class="copy-btn px-3.5 py-1.5 rounded-xl bg-sage hover:bg-sageDark text-white text-xs font-medium">一鍵複製</button>
+          </div>
+          <pre id="mOutput" class="p-5 text-sm whitespace-pre-wrap leading-relaxed max-h-[540px] overflow-y-auto"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 漢語拼音整合練習器 -->
+    <section id="view-pinyin" class="tool-view space-y-6">
+      <div class="paper-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="font-serif text-2xl font-semibold">漢語拼音整合練習器（第一・二課）</h1>
+          <p class="text-xs text-inkLight">M1–M6 六種模式｜支援 ü / v 正規化、錯題加權抽題與本機紀錄</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="pLesson" class="rounded-xl border border-borderWarm bg-paper/50 px-3 py-1.5 text-sm">
+            <option value="all">全部題庫</option>
+            <option value="l1">第一課</option>
+            <option value="l2">第二課</option>
+          </select>
+          <select id="pMode" class="rounded-xl border border-borderWarm bg-paper/50 px-3 py-1.5 text-sm">
+            <option value="1">M1 漢字→拼音</option>
+            <option value="2">M2 注音→拼音</option>
+            <option value="3">M3 平捲舌分類</option>
+            <option value="4">M4 辨析</option>
+            <option value="5">M5 jqx+ü</option>
+            <option value="6">M6 y/w 規則</option>
+          </select>
+          <select id="pStudy" class="rounded-xl border border-borderWarm bg-paper/50 px-3 py-1.5 text-sm">
+            <option value="study">學習模式</option>
+            <option value="quiz">測驗模式</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="paper-card rounded-2xl p-4"><div class="text-xs text-inkLight">覆蓋進度</div><div id="pCov" class="text-2xl font-bold mt-1">0%</div></div>
+        <div class="paper-card rounded-2xl p-4"><div class="text-xs text-inkLight">正確率</div><div id="pAcc" class="text-2xl font-bold text-sage mt-1">0%</div></div>
+        <div class="paper-card rounded-2xl p-4"><div class="text-xs text-inkLight">連續答對</div><div id="pStreak" class="text-2xl font-bold text-terra mt-1">0</div></div>
+        <div class="paper-card rounded-2xl p-4"><div class="text-xs text-inkLight">待加強字</div><div id="pWeak" class="text-2xl font-bold text-red-600 mt-1">0</div></div>
+      </div>
+
+      <div class="paper-card rounded-3xl p-8 text-center space-y-4">
+        <span id="pPill" class="inline-block px-3 py-1 rounded-full bg-sageSoft text-sage text-xs font-medium">第一課</span>
+        <div id="pPrompt" class="text-5xl sm:text-6xl font-bold font-serif">爸</div>
+        <div id="pFeedback" class="min-h-[28px] text-sm font-semibold"></div>
+        <div id="pInputArea" class="flex justify-center"></div>
+        <div class="flex justify-center gap-2 pt-2">
+          <button id="pHintBtn" class="px-4 py-2 rounded-xl border border-borderWarm text-sm hover:bg-paper">提示</button>
+          <button id="pSkipBtn" class="px-4 py-2 rounded-xl border border-borderWarm text-sm hover:bg-paper">換一題</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-ink text-paper text-sm px-5 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all"></div>
+
+  <script>
+    (() => {
+      const HUB_KEY = 'tcsl_hub_integrated_v1';
+
+      // Tabs & Drawer
+      const switchTab = (tab) => {
+        document.querySelectorAll('.tool-view').forEach(v => v.classList.toggle('active', v.id === `view-${tab}`));
+        document.querySelectorAll('.nav-pill').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        closeDrawer();
+      };
+      const closeDrawer = () => {
+        document.getElementById('mobileDrawer').classList.add('-translate-x-full');
+        document.getElementById('drawerBackdrop').classList.add('hidden');
+      };
+      document.querySelectorAll('.nav-pill').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.jump)));
+      document.getElementById('drawerBtn').addEventListener('click', () => {
+        document.getElementById('mobileDrawer').classList.remove('-translate-x-full');
+        document.getElementById('drawerBackdrop').classList.remove('hidden');
+      });
+      document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+      document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+
+      // Toast & Copy
+      let toastTimer;
+      const showToast = (msg) => {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.remove('opacity-0', 'pointer-events-none');
+        t.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          t.classList.add('opacity-0', 'pointer-events-none');
+          t.classList.remove('opacity-100');
+        }, 2000);
+      };
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const text = document.getElementById(btn.dataset.copyTarget).textContent;
+          try { await navigator.clipboard.writeText(text); } catch (_) {
+            const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+          }
+          showToast('已複製提示詞，可直接貼給 AI');
+        });
+      });
+
+      // 01 Vocab Prompt Generator
+      const vWord = document.getElementById('vWord');
+      const vPinyin = document.getElementById('vPinyin');
+      const vPos = document.getElementById('vPos');
+      const vTbcl = document.getElementById('vTbcl');
+      const vMaxRange = document.getElementById('vMaxRange');
+      const vMaxLabel = document.getElementById('vMaxLabel');
+      const vExtra = document.getElementById('vExtra');
+      const vOutput = document.getElementById('vOutput');
+
+      const buildVocab = () => {
+        const word = vWord.value.trim() || '計畫';
+        const mode = (document.querySelector('input[name="vMode"]:checked') || {}).value || 'auto';
+        const maxLen = vMaxRange.value;
+        vMaxLabel.textContent = `≤ ${maxLen} 字`;
+        const modeRule = mode === 'auto'
+          ? `從「指認、動作、對比、情境、前後/因果」中擇一最適合「${word}」的模式並說明理由。`
+          : `強制採用【${mode}】模式。`;
+        vOutput.textContent =
+`你是資深華語教師，請為「${word}」設計 3 頁生詞投影片腳本（呈現 → 引導理解 → 確認）。
+- 詞性：${vPos.value}｜程度：${vTbcl.value}｜拼音：${vPinyin.value.trim() || '自動標註'}
+- 策略：${modeRule}
+- Slide 1（呈現）：禁止出現「${word}」、拼音與字典定義，只寫視覺畫面與情境口語。
+- Slide 2（引導理解）：僅 1 個提問，且提問中禁止包含「${word}」。
+- Slide 3（確認）：揭示生詞、搭配與例句（含標點 ≤ ${maxLen} 字，標註字數）。${vExtra.value.trim() ? `\n- 額外需求：${vExtra.value.trim()}` : ''}`;
+      };
+      [vWord, vPinyin, vPos, vTbcl, vMaxRange, vExtra].forEach(el => el.addEventListener('input', buildVocab));
+      document.querySelectorAll('input[name="vMode"]').forEach(r => r.addEventListener('change', buildVocab));
+      vTbcl.addEventListener('change', () => { vMaxRange.value = vTbcl.selectedOptions[0].dataset.max || 12; buildVocab(); });
+      document.getElementById('vResetBtn').addEventListener('click', () => {
+        vWord.value = '計畫'; vPinyin.value = ''; vExtra.value = ''; vMaxRange.value = 12;
+        document.getElementById('vm-auto').checked = true; buildVocab();
+      });
+
+      // 02 Grammar Prompt Generator
+      const gPoint = document.getElementById('gPoint');
+      const gLevel = document.getElementById('gLevel');
+      const gSlides = document.getElementById('gSlides');
+      const gMaxLen = document.getElementById('gMaxLen');
+      const gContrast = document.getElementById('gContrast');
+      const gNegative = document.getElementById('gNegative');
+      const gOutput = document.getElementById('gOutput');
+
+      const buildGrammar = () => {
+        const pt = gPoint.value.trim() || '把字句';
+        const n = gSlides.value;
+        gOutput.textContent =
+`你是華語語法備課助教，請為語法點「${pt}」（${gLevel.value}）生成 ${n} 頁簡報腳本。
+- 教學節奏：情境導入 → 句型拆解 → 偏誤辨析 → 操練任務${n === '5' ? ' → 文化／語用提醒' : ''}
+- 例句上限：含標點 ≤ ${gMaxLen.value} 字，且不超綱。
+- 偏誤對比：${gContrast.checked ? '必須提供病句（*）與自然說法對照及修正理由。' : '可簡化為例句示範。'}
+- 負向限制：${gNegative.checked ? '第 1 頁不直接給公式；禁用語言學專有名詞；避免機械式翻譯。' : '無額外限制。'}`;
+      };
+      [gPoint, gLevel, gSlides, gMaxLen, gContrast, gNegative].forEach(el => el.addEventListener('input', buildGrammar));
+      document.querySelectorAll('.g-preset').forEach(b => b.addEventListener('click', () => {
+        gPoint.value = b.dataset.g; gLevel.value = b.dataset.l; buildGrammar();
+      }));
+
+      // 03 Media Gatekeeper + Dual-stage Prompt
+      const mTarget = document.getElementById('mTarget');
+      const mSentence = document.getElementById('mSentence');
+      const mLevel = document.getElementById('mLevel');
+      const mLenBadge = document.getElementById('mLenBadge');
+      const mGateBox = document.getElementById('mGateBox');
+      const mOutput = document.getElementById('mOutput');
+
+      const buildMedia = () => {
+        const sent = mSentence.value.trim();
+        const limit = mLevel.value.includes('初級') ? 12 : 15;
+        const len = [...sent].length;
+        mLenBadge.textContent = `${len} / ${limit} 字`;
+        mLenBadge.className = `font-semibold ${len <= limit ? 'text-sage' : 'text-red-600'}`;
+
+        const abstractWords = ['雖然', '但是', '因為', '所以', '如果', '道德', '邏輯'];
+        const isAbstract = abstractWords.some(w => mTarget.value.includes(w));
+        if (isAbstract) {
+          mGateBox.className = 'p-4 rounded-xl border border-amber-300 bg-amber-50 text-sm text-amber-900';
+          mGateBox.innerHTML = '<strong>Gatekeeper 建議：</strong>抽象／連接詞不易單靠畫面呈現，建議改用情境對話或錄音，不強行生圖。';
+        } else {
+          mGateBox.className = 'p-4 rounded-xl border border-sage/30 bg-sageSoft text-sm text-ink';
+          mGateBox.innerHTML = `<strong>Gatekeeper 通過：</strong>適合視覺化${len > limit ? '（提醒：例句已超過建議字數）' : '（字數符合級別上限）'}。`;
+        }
+
+        const neg = 'no text, no pinyin, no subtitles, no signs, no watermark, no teacher talking on screen';
+        mOutput.textContent =
+`[評估] 目標：${mTarget.value}｜級別：${mLevel.value}｜例句：${sent}（${len}/${limit}字）
+
+[Step 1 - Key Image Prompt]
+Taiwan everyday life scene illustrating "${sent}", clear foreground-to-background spatial composition, natural daylight, editorial illustration, ${neg}
+
+[Step 2 - Image-to-Video Prompt]
+Smooth continuous camera motion following the subject from start to end of "${mTarget.value}", coherent body movement, natural lighting, ${neg}`;
+      };
+      [mTarget, mSentence, mLevel].forEach(el => el.addEventListener('input', buildMedia));
+      document.querySelectorAll('.m-preset').forEach(b => b.addEventListener('click', () => {
+        mTarget.value = b.dataset.t; mSentence.value = b.dataset.s; mLevel.value = b.dataset.l; buildMedia();
+      }));
+
+      // 04 Pinyin Trainer
+      const pData = [
+        { hanzi: '爸', zhuyin: 'ㄅㄚˋ', pinyin: 'ba', lesson: 'l1' },
+        { hanzi: '女', zhuyin: 'ㄋㄩˇ', pinyin: 'nv', lesson: 'l1' },
+        { hanzi: '綠', zhuyin: 'ㄌㄩˋ', pinyin: 'lv', lesson: 'l1' },
+        { hanzi: '知', zhuyin: 'ㄓ', pinyin: 'zhi', lesson: 'l2' },
+        { hanzi: '吃', zhuyin: 'ㄔ', pinyin: 'chi', lesson: 'l2' },
+        { hanzi: '是', zhuyin: 'ㄕˋ', pinyin: 'shi', lesson: 'l2' },
+        { hanzi: '子', zhuyin: 'ㄗˇ', pinyin: 'zi', lesson: 'l2' },
+        { hanzi: '四', zhuyin: 'ㄙˋ', pinyin: 'si', lesson: 'l2' },
+        { hanzi: '去', zhuyin: 'ㄑㄩˋ', pinyin: 'qu', lesson: 'l2' },
+        { hanzi: '雪', zhuyin: 'ㄒㄩㄝˇ', pinyin: 'xue', lesson: 'l2' },
+        { hanzi: '衣', zhuyin: 'ㄧ', pinyin: 'yi', lesson: 'l2' },
+        { hanzi: '我', zhuyin: 'ㄨㄛˇ', pinyin: 'wo', lesson: 'l2' }
+      ].map((d, id) => ({ ...d, id }));
+
+      const pState = { seen: {}, correct: {}, wrong: {}, streak: 0, current: null, locked: false };
+      try {
+        const raw = JSON.parse(localStorage.getItem(HUB_KEY) || '{}');
+        if (raw.pinyin) Object.assign(pState, raw.pinyin);
+      } catch (_) {}
+
+      const saveHub = () => {
+        localStorage.setItem(HUB_KEY, JSON.stringify({
+          pinyin: { seen: pState.seen, correct: pState.correct, wrong: pState.wrong, streak: pState.streak },
+          updatedAt: new Date().toISOString()
+        }));
+      };
+
+      const pLesson = document.getElementById('pLesson');
+      const pMode = document.getElementById('pMode');
+      const pStudy = document.getElementById('pStudy');
+      const pInputArea = document.getElementById('pInputArea');
+      const pFeedback = document.getElementById('pFeedback');
+
+      const getPPool = () => {
+        let pool = pLesson.value === 'all' ? pData : pData.filter(d => d.lesson === pLesson.value);
+        if (+pMode.value === 5) pool = pool.filter(d => /^[jqx]/.test(d.pinyin));
+        if (+pMode.value === 6) pool = pool.filter(d => /^[yw]/.test(d.pinyin));
+        return pool.length ? pool : pData;
+      };
+
+      const updatePStats = () => {
+        const pool = getPPool();
+        const seen = pool.filter(d => pState.seen[d.id]).length;
+        const ok = pool.reduce((s, d) => s + (pState.correct[d.id] || 0), 0);
+        const err = pool.reduce((s, d) => s + (pState.wrong[d.id] || 0), 0);
+        document.getElementById('pCov').textContent = `${Math.round((seen / pool.length) * 100)}%`;
+        document.getElementById('pAcc').textContent = `${(ok + err) ? Math.round((ok / (ok + err)) * 100) : 0}%`;
+        document.getElementById('pStreak').textContent = pState.streak;
+        document.getElementById('pWeak').textContent = pool.filter(d => pState.wrong[d.id]).length;
+      };
+
+      const nextP = () => {
+        const pool = getPPool();
+        pState.locked = false;
+        pFeedback.textContent = '';
+        const weighted = [];
+        pool.forEach(d => {
+          const w = 1 + (pState.wrong[d.id] || 0) * 3 + (pState.seen[d.id] ? 0 : 4);
+          for (let i = 0; i < w; i++) weighted.push(d);
+        });
+        pState.current = weighted[Math.floor(Math.random() * weighted.length)];
+        const m = +pMode.value;
+        document.getElementById('pPill').textContent = `${pState.current.lesson === 'l1' ? '第一課' : '第二課'}・Mode ${m}`;
+        document.getElementById('pPrompt').textContent = m === 2 || m === 5 || m === 6 ? pState.current.zhuyin : pState.current.hanzi;
+        pInputArea.innerHTML = '';
+
+        if (m === 3 || m === 4) {
+          const opts = [
+            { label: '捲舌 (zh/ch/sh)', val: 'retro' },
+            { label: '平舌 (z/c/s)', val: 'dental' },
+            { label: '其他', val: 'other' }
+          ];
+          opts.forEach(o => {
+            const btn = document.createElement('button');
+            btn.className = 'mx-1 px-4 py-2 rounded-xl border border-borderWarm bg-white text-sm hover:bg-sageSoft';
+            btn.textContent = o.label;
+            btn.onclick = () => {
+              if (pState.locked) return;
+              const exp = /^(zh|ch|sh|r)/.test(pState.current.pinyin) ? 'retro' : /^(z|c|s)/.test(pState.current.pinyin) ? 'dental' : 'other';
+              handlePResult(o.val === exp);
+            };
+            pInputArea.appendChild(btn);
+          });
+        } else {
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.placeholder = '輸入拼音後按 Enter';
+          inp.className = 'w-64 rounded-xl border-2 border-borderWarm px-4 py-2 text-center text-base focus:outline-none focus:border-sage';
+          inp.onkeydown = (e) => {
+            if (e.key === 'Enter' && !pState.locked && inp.value.trim()) {
+              const norm = s => s.trim().toLowerCase().replace(/ü/g, 'v');
+              handlePResult(norm(inp.value) === norm(pState.current.pinyin));
+            }
+          };
+          pInputArea.appendChild(inp);
+          inp.focus();
+        }
+      };
+
+      const handlePResult = (ok) => {
+        pState.locked = true;
+        const d = pState.current;
+        pState.seen[d.id] = (pState.seen[d.id] || 0) + 1;
+        if (ok) {
+          pState.correct[d.id] = (pState.correct[d.id] || 0) + 1;
+          pState.streak++;
+          pFeedback.className = 'min-h-[28px] text-sm font-semibold text-sage';
+          pFeedback.textContent = '✓ 正確';
+          saveHub(); updatePStats();
+          setTimeout(nextP, 500);
+        } else {
+          pState.wrong[d.id] = (pState.wrong[d.id] || 0) + 1;
+          pState.streak = 0;
+          pFeedback.className = 'min-h-[28px] text-sm font-semibold text-red-600';
+          pFeedback.textContent = pStudy.value === 'study' ? `✕ 正確答案：${d.pinyin}（${d.zhuyin}）` : '✕ 再試一次';
+          saveHub(); updatePStats();
+          setTimeout(() => { pState.locked = false; if (pStudy.value === 'study') nextP(); }, 1200);
+        }
+      };
+
+      [pLesson, pMode, pStudy].forEach(s => s.addEventListener('change', () => { updatePStats(); nextP(); }));
+      document.getElementById('pHintBtn').addEventListener('click', () => {
+        pFeedback.className = 'min-h-[28px] text-sm font-semibold text-terra';
+        pFeedback.textContent = `提示：${pState.current.zhuyin}（首字母 ${pState.current.pinyin[0]}）`;
+      });
+      document.getElementById('pSkipBtn').addEventListener('click', nextP);
+
+      // Export & Reset
+      document.getElementById('exportAllBtn').addEventListener('click', () => {
+        const blob = new Blob([localStorage.getItem(HUB_KEY) || '{}'], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'tcsl-hub-progress.json';
+        a.click();
+      });
+      document.getElementById('resetAllBtn').addEventListener('click', () => {
+        if (!confirm('確定要清除整合首頁的本機紀錄嗎？')) return;
+        localStorage.removeItem(HUB_KEY);
+        pState.seen = {}; pState.correct = {}; pState.wrong = {}; pState.streak = 0;
+        updatePStats(); nextP(); showToast('已重置紀錄');
+      });
+
+      buildVocab(); buildGrammar(); buildMedia(); updatePStats(); nextP();
+    })();
+  </script>
+</body>
+</html>
